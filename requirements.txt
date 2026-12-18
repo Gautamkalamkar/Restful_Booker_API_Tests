@@ -1,0 +1,4 @@
+allure-pytest
+pytest
+requests
+pydantic
