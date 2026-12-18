@@ -1,0 +1,25 @@
+name : API Tests
+on: [push,pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Install Dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Tests
+        run : pytest --alluredir=allure-results
+
+      - name : Allure Reports
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with :
+          name : Allure-Report
+          path : allure-results
