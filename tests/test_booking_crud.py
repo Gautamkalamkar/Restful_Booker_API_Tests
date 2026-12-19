@@ -1,7 +1,10 @@
 import requests
+import pytest
 
 #Creating a booking
-def test_create_booking(base_url,json_payload):
+@pytest.mark.smoke
+@pytest.mark.regression
+def test_create_booking(base_url,json_payload,token):
     response = requests.post(f"{base_url}/booking",json=json_payload)
 
     
@@ -10,8 +13,15 @@ def test_create_booking(base_url,json_payload):
     assert "bookingid" in response.json()
     assert isinstance(data['booking']["lastname"],str)
 
+    #Cleaning up the records (teardown operation)
+    requests.delete(f"{base_url}/booking/{data['bookingid']}",headers={
+            "Cookie" : f"token={token}"
+        })
+
 
 #Fetching a booking
+@pytest.mark.smoke
+@pytest.mark.regression
 def test_get_booking(base_url,created_booking,json_payload):
     response = requests.get(f"{base_url}/booking/{created_booking}")
 
@@ -49,6 +59,7 @@ def test_update_booking_patch(base_url,token,created_booking,json_payload):
 
 
 #Deleting a booking and verifying the same
+@pytest.mark.regression
 def test_delete_booking(base_url,token,created_booking):
     response = requests.delete(f"{base_url}/booking/{created_booking}",headers={
         "Cookie" : f"token={token}"
